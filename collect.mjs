@@ -330,12 +330,19 @@ if (!deals.length) {
   }
   log('no deals collected and no previous file'); process.exit(1);
 }
-const srcAge = relAgo(rh.updated_text);
+// source "updated" is either relative text ("17 mins ago"), an epoch (s or ms) or an ISO string
+const srcUpdatedAt = (() => {
+  const u = rh.updated_text; if (u == null) return null;
+  const n = Number(u);
+  if (Number.isFinite(n) && n > 1e9) return Math.floor(n > 1e11 ? n / 1000 : n);
+  const iso = isoToTs(u); if (iso) return iso;
+  const rel = relAgo(u); return rel != null ? now - rel : null;
+})();
 const out = {
   version: 4, generated: now, generated_iso: new Date(now * 1000).toISOString(), last_attempt: now, count: deals.length,
   new_deals: newDeals, changed_deals: changedDeals,
   groups: [...groups].sort(coll.compare), retailers: [...retailerNames].sort(coll.compare),
-  sources: { refundhunter: { url: fetchedUrl, parser, updated_text: rh.updated_text, source_updated_at: srcAge != null ? now - srcAge : null, src_count: rh.src_count, src_groups: rh.src_groups } },
+  sources: { refundhunter: { url: fetchedUrl, parser, updated_text: rh.updated_text, source_updated_at: srcUpdatedAt, src_count: rh.src_count, src_groups: rh.src_groups } },
   errors, warnings, deals, gone, seen_index: seenIndex,
 };
 writeFileSync(outPath, JSON.stringify(out));
