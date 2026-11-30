@@ -1,0 +1,54 @@
+name: collect
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch previous deals.json (for first_seen carry-over)
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin gh-pages 2>/dev/null; then
+            git show origin/gh-pages:deals.json > out/deals.prev.json || echo '{}' > out/deals.prev.json
+          else
+            echo '{}' > out/deals.prev.json
+          fi
+
+      - name: Collect
+        run: node collect.mjs out/deals.prev.json out/deals.json
+
+      - name: Assemble site
+        run: |
+          cp site/index.html out/index.html
+          cp site/CNAME out/CNAME
+          cp site/robots.txt out/robots.txt
+          touch out/.nojekyll
+          rm -f out/deals.prev.json
+
+      - name: Publish to gh-pages (single-commit branch)
+        run: |
+          cd out
+          git init -q -b gh-pages
+          git config user.name "deals-bot"
+          git config user.email "deals-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "data $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
