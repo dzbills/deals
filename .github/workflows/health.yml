@@ -1,0 +1,23 @@
+name: health
+
+on:
+  schedule:
+    - cron: '41 13 * * *'   # daily, 8:41 AM ET
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: deals.json is fresh and populated
+        run: |
+          curl -fsSL --max-time 30 "https://mailvp.org/deals.json?t=$(date +%s)" -o deals.json
+          node -e '
+            const j = JSON.parse(require("fs").readFileSync("deals.json"));
+            const ageMin = (Date.now()/1000 - j.generated) / 60;
+            console.log("count", j.count, "age(min)", Math.round(ageMin), "errors", j.errors, "parser", j.sources?.refundhunter?.parser);
+            if (!(j.count > 50)) { console.error("too few deals"); process.exit(1); }
+            if (ageMin > 90) { console.error("deals.json is stale"); process.exit(1); }
+            if (j.errors && j.errors.length) { console.error("collector errors:", j.errors); process.exit(1); }
+          '
