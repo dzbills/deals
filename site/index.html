@@ -8,12 +8,12 @@
 <style>
   :root{
     --bg:#0f1115; --card:#171a21; --line:#262a33; --text:#e6e8ee; --muted:#8b93a3;
-    --green:#3fcf7a; --red:#ff6b6b; --amber:#f5b942; --blue:#6aa7ff; --chip:#222733; --ring:#2e3442;
+    --green:#3fcf7a; --red:#ff6b6b; --amber:#f5b942; --blue:#6aa7ff; --chip:#222733; --ring:#2e3442; --star:#f5b942;
   }
   @media (prefers-color-scheme: light){
-    :root:not([data-theme=dark]){ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; }
+    :root:not([data-theme=dark]){ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; --green:#1a8a4a; --red:#c62828; --amber:#9a6200; --blue:#1f5fd6; --star:#b07a00; }
   }
-  :root[data-theme=light]{ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; }
+  :root[data-theme=light]{ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; --green:#1a8a4a; --red:#c62828; --amber:#9a6200; --blue:#1f5fd6; --star:#b07a00; }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   .num{font-variant-numeric:tabular-nums}
@@ -30,59 +30,98 @@
   input[type=number]{width:100px}
   input.bad{border-color:var(--red)}
   button{cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
   button.active{border-color:var(--blue);color:var(--blue)}
   button.icon{width:32px;padding:0;display:inline-grid;place-items:center}
   label.inl{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   #filtersBtn{display:none}
   main{padding:12px 16px;max-width:1600px;margin:0 auto}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
   article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;content-visibility:auto;contain-intrinsic-size:auto 320px}
   article.new{border-color:var(--green)}
-  .badge{position:absolute;top:8px;right:8px;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--green);color:#06130b}
+  article.gone{border-style:dashed;opacity:.75}
+  .badge{position:absolute;top:8px;right:34px;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--green);color:#06130b}
+  .badge.gone{background:var(--red);color:#fff}
+  .badge.ret{background:var(--blue);color:#fff}
+  button.star{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border:0;background:none;color:var(--muted);font-size:18px;line-height:1}
+  button.star.on{color:var(--star)}
+  button.star:hover{color:var(--star)}
   .head{display:flex;gap:10px;align-items:flex-start}
-  .thumb{width:52px;height:52px;flex:0 0 52px;border-radius:6px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:2px;cursor:zoom-in}
-  .thumb.ph{background:var(--chip);border-style:dashed}
-  .name{font-weight:600;margin:0;padding-right:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .thumbBtn{padding:0;border:0;background:none;height:auto;flex:0 0 52px;cursor:zoom-in}
+  .thumb{width:52px;height:52px;display:block;border-radius:6px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:2px}
+  .thumb.ph{background:var(--chip);border-style:dashed;cursor:default}
+  .name{font-weight:600;margin:0;padding-right:56px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .idrow{display:flex;gap:10px;flex-wrap:wrap}
   button.ident{background:none;border:0;padding:0;height:auto;text-align:left;color:var(--muted);font-size:12px;cursor:pointer}
   button.ident:hover{color:var(--text)}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px}
   .stats div span{display:block;color:var(--muted);font-size:11px}
   .stats div b{font-weight:600}
+  .stats div i{font-style:normal;color:var(--muted);font-size:11px;display:block}
   .pos{color:var(--green)} .neg{color:var(--red)}
   .flags{display:flex;gap:4px;flex-wrap:wrap}
   .flag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted)}
-  .flag.ok{color:var(--green)} .flag.bad{color:var(--red)} .flag.warn{color:var(--amber)}
+  .flag.ok{color:var(--green)} .flag.bad{color:var(--red)} .flag.warn{color:var(--amber)} .flag.info{color:var(--blue)}
+  .flag.ev{font-weight:500}
   .offers{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:6px}
-  .offer{display:grid;grid-template-columns:38px 16px 1fr auto;gap:6px;align-items:center;font-size:13px;text-decoration:none;color:inherit;padding:2px 4px;border-radius:6px}
+  .offer{display:grid;grid-template-columns:44px 16px 1fr auto;gap:6px;align-items:center;font-size:13px;text-decoration:none;color:inherit;padding:2px 4px;border-radius:6px}
   .offer:hover{background:var(--chip)}
   .offer.closed{opacity:.5}
+  .offer.dim{opacity:.45}
+  .offer[aria-disabled=true]{cursor:default}
   .offer .ends{font-size:11px;color:var(--muted);text-align:center;background:var(--chip);border-radius:4px;padding:1px 0}
   .offer .ends.soon{color:var(--amber)}
   .offer .ends.ended{color:var(--red);text-decoration:line-through}
   .cap{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--ring) 0);display:inline-block;position:relative}
   .cap::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}
   .cap.full{background:var(--red)} .cap.none{background:transparent;border:1px dashed var(--ring)} .cap.none::after{display:none}
-  .offer .grp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
-  .tag{font-size:10px;font-weight:600;padding:0 5px;border-radius:4px;background:var(--chip);color:var(--muted)}
-  .tag.full{color:var(--red)} .tag.locked{color:var(--amber)} .tag.lim{color:var(--muted)}
+  .offer .grp{display:flex;gap:6px;align-items:center;min-width:0}
+  .grp .gname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .grp .gname.mine{color:var(--blue)}
+  .tag{font-size:10px;font-weight:600;padding:0 5px;border-radius:4px;background:var(--chip);color:var(--muted);flex:none;white-space:nowrap}
+  .tag.full{color:var(--red)} .tag.locked{color:var(--amber)} .tag.lim{color:var(--muted)} .tag.fast{color:var(--amber)} .tag.vel{color:var(--muted);font-weight:500}
   .offer .pay{font-weight:600}
   .retailers{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--line);padding-top:6px}
-  .retailers a{font-size:11px;color:var(--muted);background:var(--chip);border-radius:4px;padding:2px 6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .retailers a,.retailers span.r{font-size:11px;color:var(--muted);background:var(--chip);border-radius:4px;padding:2px 6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
   .retailers a img{width:12px;height:12px;border-radius:2px}
   .retailers a.stock{color:var(--green)}
   .retailers a:hover{color:var(--text)}
   .empty{color:var(--muted);padding:40px;text-align:center}
-  .count{color:var(--muted);font-size:12px;margin:6px 0 10px}
+  .count{color:var(--muted);font-size:12px;margin:6px 0 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .count button{height:24px;padding:0 8px;font-size:12px}
+  /* compact view */
+  body.compact .grid{grid-template-columns:1fr;gap:4px}
+  body.compact article{flex-direction:row;align-items:center;gap:12px;padding:6px 10px;contain-intrinsic-size:auto 48px}
+  body.compact .head{flex:1 1 320px;min-width:0;align-items:center}
+  body.compact .thumbBtn,body.compact .thumb{width:32px;height:32px;flex-basis:32px}
+  body.compact .name{-webkit-line-clamp:1;padding-right:0;font-size:13px}
+  body.compact .idrow,body.compact .flags,body.compact .retailers,body.compact .badge{display:none}
+  body.compact .stats{flex:0 0 360px;grid-template-columns:repeat(4,1fr)}
+  body.compact .offers{border:0;padding:0;flex:1 1 300px;flex-direction:row;flex-wrap:wrap;gap:6px}
+  body.compact .offer{grid-template-columns:auto 14px auto auto;background:var(--chip);padding:1px 6px;font-size:12px}
+  body.compact .offer .ends{background:none;padding:0}
+  body.compact button.star{position:static;flex:none}
+  /* dialogs */
+  dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:min(92vw,420px);width:100%}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{margin:0 0 8px;font-size:16px}
+  dialog p{color:var(--muted);font-size:12px;margin:0 0 10px}
+  .glist{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;max-height:50vh;overflow:auto;margin-bottom:12px}
+  .glist label{display:flex;gap:6px;align-items:center;font-size:13px}
+  .drow{display:flex;gap:8px;justify-content:flex-end}
   #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:20;cursor:zoom-out}
   #lightbox.open{display:grid}
   #lightbox img{max-width:90vw;max-height:90vh;background:#fff;border-radius:8px;padding:8px}
+  #lightbox button{position:absolute;top:12px;right:12px}
+  .kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
   @media (max-width:600px){
     header{position:static}
     input,select{font-size:16px}
     #filtersBtn{display:inline-block}
     .controls{display:none}
     header.open .controls{display:flex}
+    body.compact .stats{flex-basis:100%}
   }
 </style>
 </head>
@@ -90,83 +129,111 @@
 <header id="hdr">
   <div class="top">
     <h1>Deals</h1>
-    <span class="meta num" id="meta" aria-live="polite">loading…</span>
+    <span class="meta num" id="meta">loading…</span>
     <span class="spacer"></span>
     <button id="filtersBtn" type="button" aria-expanded="false">Filters</button>
+    <button id="groupsBtn" type="button" title="Pick the buying groups you belong to">My groups</button>
     <button id="refreshBtn" type="button" class="icon" title="Refresh now" aria-label="Refresh">⟳</button>
-    <button id="themeBtn" type="button" class="icon" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    <button id="themeBtn" type="button" class="icon" title="Toggle theme" aria-label="Toggle theme" aria-pressed="false">◐</button>
   </div>
   <div class="controls">
-    <input type="search" id="q" placeholder="Search product, UPC, model, group, retailer" aria-label="Search">
+    <input type="search" id="q" placeholder="Search product, UPC, model, group, retailer  ( / )" aria-label="Search">
     <select id="group" aria-label="Group"><option value="">All groups</option></select>
     <select id="retailer" aria-label="Retailer"><option value="">All retailers</option></select>
     <select id="sort" aria-label="Sort by">
       <option value="posted">Newest</option>
+      <option value="changed">Recently changed</option>
       <option value="margin">Profit $</option>
       <option value="margin_pct">Profit %</option>
       <option value="payout">Payout</option>
       <option value="ends">Ending soon</option>
+      <option value="filling">Filling fastest</option>
       <option value="open">Most open offers</option>
       <option value="name">Name</option>
     </select>
     <label class="inl">Min profit $ <input type="number" id="minMargin" step="1" placeholder="any"></label>
     <label class="inl">Min payout $ <input type="number" id="minPayout" step="1" placeholder="any"></label>
-    <button id="liveOnly" type="button" aria-pressed="false" title="Hide deals whose offers are all full or locked">Live</button>
-    <button id="stockOnly" type="button" aria-pressed="false" title="Best Buy reports in stock">In stock</button>
+    <button id="myOnly" type="button" aria-pressed="false" title="Only offers from groups you picked under My groups">Mine</button>
+    <button id="liveOnly" type="button" aria-pressed="false" title="Hide deals whose offers are all full, locked or ended">Live</button>
+    <button id="stockOnly" type="button" aria-pressed="false" title="Best Buy or Amazon reports in stock">In stock</button>
     <button id="endingSoon" type="button" aria-pressed="false" title="An open offer ends within 3 days">Ending soon</button>
     <button id="newOnly" type="button" aria-pressed="false">New since last visit</button>
+    <button id="changedOnly" type="button" aria-pressed="false" title="Payout, offer, stock or price changed in the last 24 h">Changed</button>
+    <button id="watchedOnly" type="button" aria-pressed="false" title="Starred deals">★ Watched</button>
     <button id="pctMode" type="button" aria-pressed="false" title="Show profit as percent">%</button>
+    <button id="compact" type="button" aria-pressed="false" title="Dense list view">Compact</button>
     <button id="reset" type="button">Reset</button>
   </div>
 </header>
 <main>
-  <div class="count" id="count" aria-live="polite"></div>
+  <div class="count"><span id="count" aria-live="polite"></span><button id="csvBtn" type="button" title="Download the current list as CSV">CSV</button><button id="shareBtn" type="button" title="Copy a link with these filters">Copy link</button></div>
   <div class="grid" id="grid"></div>
 </main>
-<div id="lightbox" role="dialog" aria-label="Product image"><img alt=""></div>
+<dialog id="groupsDlg" aria-labelledby="gTitle">
+  <h2 id="gTitle">My groups</h2>
+  <p>Tick the buying groups you belong to. The Mine filter and "Mine" payouts use only these. Stored in this browser.</p>
+  <div class="glist" id="glist"></div>
+  <div class="drow"><button type="button" id="gClear">Clear</button><button type="button" id="gDone" class="active">Done</button></div>
+</dialog>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Product image" tabindex="-1"><img alt=""><button type="button" aria-label="Close">✕</button></div>
 <script>
 (() => {
   const DATA_URL = 'deals.json';
   const REFRESH_MS = 5 * 60 * 1000;
-  const LS = { lastVisit: 'deals.lastVisit', filters: 'deals.filters', theme: 'deals.theme' };
-  const SORTS = ['posted','margin','margin_pct','payout','ends','open','name'];
+  const LS = { lastVisit: 'deals.lastVisit', filters: 'deals.filters', theme: 'deals.theme', groups: 'deals.myGroups', watch: 'deals.watch' };
+  const SORTS = ['posted','changed','margin','margin_pct','payout','ends','filling','open','name'];
+  const STR = ['q','group','retailer','sort','minMargin','minPayout'];
+  const BOOL = ['myOnly','liveOnly','stockOnly','endingSoon','newOnly','changedOnly','watchedOnly','pctMode','compact'];
+  const DEFAULTS = { q:'', group:'', retailer:'', sort:'posted', minMargin:'', minPayout:'', myOnly:false, liveOnly:false, stockOnly:false, endingSoon:false, newOnly:false, changedOnly:false, watchedOnly:false, pctMode:false, compact:false };
 
   const $ = s => document.querySelector(s);
-  const el = { q:$('#q'), group:$('#group'), retailer:$('#retailer'), sort:$('#sort'),
-    minMargin:$('#minMargin'), minPayout:$('#minPayout'), newOnly:$('#newOnly'), liveOnly:$('#liveOnly'),
-    stockOnly:$('#stockOnly'), endingSoon:$('#endingSoon'), pctMode:$('#pctMode'), reset:$('#reset'),
-    grid:$('#grid'), meta:$('#meta'), count:$('#count'), hdr:$('#hdr'), filtersBtn:$('#filtersBtn'),
-    refreshBtn:$('#refreshBtn'), themeBtn:$('#themeBtn'), lightbox:$('#lightbox') };
+  const el = {};
+  for (const id of ['q','group','retailer','sort','minMargin','minPayout','myOnly','liveOnly','stockOnly','endingSoon','newOnly','changedOnly','watchedOnly','pctMode','compact','reset','grid','meta','count','hdr','filtersBtn','groupsBtn','refreshBtn','themeBtn','lightbox','groupsDlg','glist','gClear','gDone','csvBtn','shareBtn']) el[id] = $('#' + id);
 
-  let data = null;
-  let lastVisit = 0;
-  try { lastVisit = +localStorage.getItem(LS.lastVisit) || 0; } catch(e){}
-  try { const t = localStorage.getItem(LS.theme); if (t) document.documentElement.dataset.theme = t; } catch(e){}
+  let data = null, lastVisit = 0, lastFocus = null;
+  const myGroups = new Set(), watch = new Set();
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch(e){ return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch(e){} } };
+  // lastVisit is pinned per tab session so an F5 does not wipe the NEW badges
+  try { const s = sessionStorage.getItem(LS.lastVisit); lastVisit = s != null ? +s : (+ls.get(LS.lastVisit) || 0); sessionStorage.setItem(LS.lastVisit, String(lastVisit)); } catch(e){ lastVisit = +ls.get(LS.lastVisit) || 0; }
+  try { for (const g of JSON.parse(ls.get(LS.groups) || '[]')) if (typeof g === 'string') myGroups.add(g); } catch(e){}
+  try { for (const g of JSON.parse(ls.get(LS.watch) || '[]')) if (typeof g === 'string') watch.add(g); } catch(e){}
+  const theme = ls.get(LS.theme); if (theme) document.documentElement.dataset.theme = theme;
 
-  const DEFAULTS = { q:'', group:'', retailer:'', sort:'posted', minMargin:'', minPayout:'', newOnly:false, liveOnly:false, stockOnly:false, endingSoon:false, pctMode:false };
+  // state: localStorage, then URL hash overrides (shareable links)
   const state = { ...DEFAULTS };
-  try { Object.assign(state, JSON.parse(localStorage.getItem(LS.filters) || '{}')); } catch(e){}
-  for (const k of ['q','group','retailer','sort','minMargin','minPayout']) state[k] = String(state[k] ?? '');
-  for (const k of ['newOnly','liveOnly','stockOnly','endingSoon','pctMode']) state[k] = !!state[k];
+  try { Object.assign(state, JSON.parse(ls.get(LS.filters) || '{}')); } catch(e){}
+  try { const h = new URLSearchParams(location.hash.slice(1)); if ([...h.keys()].length) { Object.assign(state, DEFAULTS); for (const [k, v] of h) if (k in DEFAULTS) state[k] = typeof DEFAULTS[k] === 'boolean' ? v === '1' : v; } } catch(e){}
+  for (const k of STR) state[k] = String(state[k] ?? '');
+  for (const k of BOOL) state[k] = !!state[k];
   if (!SORTS.includes(state.sort)) state.sort = 'posted';
 
-  const money = v => v == null ? '—' : (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-  const pct = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
-  const ago = ts => { if(!ts) return '—'; const s = Math.floor(Date.now()/1000) - ts; if (s < 3600) return Math.max(1,Math.floor(s/60)) + 'm ago'; if (s < 86400) return Math.floor(s/3600) + 'h ago'; return Math.floor(s/86400) + 'd ago'; };
-  const left = ts => { if(!ts) return 'open'; const s = ts - Math.floor(Date.now()/1000); if (s <= 0) return 'ended'; if (s < 3600) return Math.max(1,Math.floor(s/60)) + 'm'; if (s < 86400) return Math.floor(s/3600) + 'h'; return Math.floor(s/86400) + 'd'; };
+  const nowS = () => Date.now() / 1000;
+  const money = v => (v = (v == null || v === '') ? NaN : Number(v), Number.isFinite(v) ? (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : '—');
+  const pct = v => (v = (v == null || v === '') ? NaN : Number(v), Number.isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : '—');
+  const ago = ts => { if (!ts) return '—'; const s = Math.floor(nowS()) - ts; if (s < 3600) return Math.max(1, Math.floor(s/60)) + 'm ago'; if (s < 86400) return Math.floor(s/3600) + 'h ago'; return Math.floor(s/86400) + 'd ago'; };
+  const left = ts => { if (!ts) return 'open'; const s = ts - Math.floor(nowS()); if (s <= 0) return 'ended'; if (s < 3600) return Math.max(1, Math.floor(s/60)) + 'm'; if (s < 86400) return Math.floor(s/3600) + 'h ' + Math.floor(s%3600/60) + 'm'; return Math.floor(s/86400) + 'd ' + Math.floor(s%86400/3600) + 'h'; };
+  const hrs = h => h < 1 ? Math.max(1, Math.round(h*60)) + ' min' : h < 48 ? (Math.round(h*10)/10) + ' h' : Math.round(h/24) + ' d';
   const ageTxt = m => m < 60 ? m + ' min' : m < 1440 ? Math.round(m/60) + ' h' : Math.round(m/1440) + ' d';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
-  const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim();
+  const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '#';
+  const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[‐-―−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
   const fmtDT = ts => ts ? new Date(ts*1000).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : 'no expiration';
-  const isOpen = o => o.available !== false && !(o.capacity && o.capacity.full);
+  const isOpen = o => o.available !== false && !(o.capacity && o.capacity.full) && !(o.ends_at && o.ends_at <= nowS());
+  const inMine = g => myGroups.has(g);
 
   function applyStateToUI(){
     el.q.value = state.q; el.group.value = state.group; el.retailer.value = state.retailer; el.sort.value = state.sort;
     el.minMargin.value = state.minMargin; el.minPayout.value = state.minPayout;
-    for (const k of ['newOnly','liveOnly','stockOnly','endingSoon','pctMode']) { el[k].classList.toggle('active', state[k]); el[k].setAttribute('aria-pressed', String(state[k])); }
+    el.minMargin.classList.remove('bad'); el.minPayout.classList.remove('bad');
+    for (const k of BOOL) { el[k].classList.toggle('active', state[k]); el[k].setAttribute('aria-pressed', String(state[k])); }
+    document.body.classList.toggle('compact', state.compact);
+    el.groupsBtn.textContent = myGroups.size ? `My groups (${myGroups.size})` : 'My groups';
+    el.myOnly.disabled = !myGroups.size;
+    const dark = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark';
+    el.themeBtn.setAttribute('aria-pressed', String(dark));
   }
-  function saveState(){ try { localStorage.setItem(LS.filters, JSON.stringify(state)); } catch(e){} }
+  function hashOf(){ const p = new URLSearchParams(); for (const k in DEFAULTS) if (state[k] !== DEFAULTS[k]) p.set(k, typeof DEFAULTS[k] === 'boolean' ? '1' : state[k]); return p.toString(); }
+  function saveState(){ ls.set(LS.filters, JSON.stringify(state)); try { history.replaceState(null, '', location.pathname + location.search + (hashOf() ? '#' + hashOf() : '')); } catch(e){} }
 
   function fillSelect(sel, items, key){
     sel.innerHTML = `<option value="">${key === 'group' ? 'All groups' : 'All retailers'}</option>` + items.map(i => `<option>${esc(i)}</option>`).join('');
@@ -174,117 +241,190 @@
     sel.value = state[key];
   }
 
+  const EV = { new_deal:'new', returned:'back', new_offer:'new offer', payout_up:'payout ↑', payout_down:'payout ↓', offer_closed:'closed', offer_reopened:'reopened', offer_removed:'offer gone', retail:'retail', bb_stock:'BB', bb_price:'BB price' };
+  function eventChips(d){
+    const cut = nowS() - 24*3600;
+    const evs = (Array.isArray(d.events) ? d.events : []).filter(e => e && e.at > cut && EV[e.t]).slice(-3).reverse();
+    return evs.map(e => {
+      let t = EV[e.t]; const cls = e.t === 'payout_up' || e.t === 'offer_reopened' || e.t === 'new_offer' ? 'ok' : e.t === 'payout_down' || e.t === 'offer_closed' || e.t === 'offer_removed' ? 'bad' : 'info';
+      if (e.group) t += ' ' + e.group;
+      if (e.t === 'payout_up' || e.t === 'payout_down' || e.t === 'retail' || e.t === 'bb_price') t += ` ${money(e.from)} → ${money(e.to)}`;
+      else if (e.t === 'new_offer' && e.to != null) t += ' ' + money(e.to);
+      else if (e.t === 'bb_stock') t += ' ' + String(e.to).replace(/_/g, ' ').toLowerCase();
+      return `<span class="flag ev ${cls}" title="${esc(ago(e.at))}">${esc(t)} · ${esc(ago(e.at))}</span>`;
+    }).join('');
+  }
+
   function cardHtml(d){
     const isNew = lastVisit && d.first_seen > lastVisit;
-    const marginCls = d.margin == null ? '' : d.margin >= 0 ? 'pos' : 'neg';
-    const profit = state.pctMode ? pct(d.margin_pct) : money(d.margin);
+    const gone = !!d.gone_at;
+    const mine = state.group ? false : (state.myOnly && myGroups.size > 0);
+    const marginCls = d._margin == null ? '' : d._margin >= 0 ? 'pos' : 'neg';
+    const profit = state.pctMode ? pct(d._marginPct) : money(d._margin);
+    const closedNote = d._margin == null && d._closedBest != null ? `<i>closed: ${state.pctMode && d.retail ? pct((d._closedBest - d.retail) / d.retail * 100) : money(d._closedBest)}</i>` : '';
+    const bbNote = d._marginBb != null && d.bb_stock && d.bb_stock.price != null && d.bb_stock.price !== d.retail ? `<i title="profit if bought at the Best Buy price ${money(d.bb_stock.price)}">at BB ${money(d._marginBb)}</i>` : '';
     const offers = d.offers.map(o => {
       const open = isOpen(o);
-      const ended = o.ends_at && o.ends_at <= Date.now()/1000;
-      const soon = !ended && o.ends_at && o.ends_at - Date.now()/1000 < 3*86400;
+      const ended = o.ends_at && o.ends_at <= nowS();
+      const soon = !ended && o.ends_at && o.ends_at - nowS() < 3*86400;
       const cap = o.capacity;
-      const capHtml = cap && cap.pct != null ? `<span class="cap ${cap.full?'full':''}" style="--p:${Math.min(100, Math.max(0, cap.pct))}" title="${cap.committed ?? '?'} of ${cap.total ?? '?'} committed${cap.user_limit ? ', limit ' + cap.user_limit + ' per user' : ''}"></span>` : `<span class="cap none" title="capacity unknown"></span>`;
-      const tags = (cap && cap.full ? '<span class="tag full">Full</span>' : '') + (o.available === false ? '<span class="tag locked">Locked</span>' : '') + (cap && cap.user_limit && !cap.full && o.available !== false ? `<span class="tag lim">max ${cap.user_limit}</span>` : '');
+      const capTitle = cap && cap.pct != null ? `${esc(cap.committed ?? '?')} of ${esc(cap.total ?? '?')} committed${cap.user_limit ? ', limit ' + esc(cap.user_limit) + ' per user' : ''}` : 'capacity unknown';
+      const capHtml = cap && cap.pct != null ? `<span class="cap ${cap.full ? 'full' : ''}" style="--p:${Math.min(100, Math.max(0, +cap.pct || 0))}" role="img" aria-label="${capTitle}" title="${capTitle}"></span>` : `<span class="cap none" role="img" aria-label="capacity unknown" title="capacity unknown"></span>`;
+      const etaH = open && o.eta_full_at ? (o.eta_full_at - nowS()) / 3600 : null;
+      const vel = open && o.fill_rate_h ? `<span class="tag ${etaH != null && etaH < 6 ? 'fast' : 'vel'}" title="${esc(Math.round(o.fill_rate_h*10)/10)} commits per hour${etaH != null ? ', full in about ' + esc(hrs(Math.max(0, etaH))) : ''}">+${esc(Math.round(o.fill_rate_h*10)/10)}/h${etaH != null ? ' · full ~' + esc(hrs(Math.max(0, etaH))) : ''}</span>` : '';
+      const tags = (cap && cap.full ? '<span class="tag full">Full</span>' : '') + (o.available === false ? '<span class="tag locked">Locked</span>' : '') + (cap && cap.user_limit && !cap.full && o.available !== false ? `<span class="tag lim">max ${esc(cap.user_limit)}</span>` : '') + vel;
       const payCls = o.payout != null && d.retail != null ? (o.payout >= d.retail ? 'pos' : 'neg') : '';
       const payTxt = state.pctMode ? pct(o.vs_retail_pct) : money(o.payout);
-      return `<a class="offer ${open?'':'closed'}" href="${esc(safeUrl(o.link))}" target="_blank" rel="noopener noreferrer" title="${esc(o.group)} · ${money(o.payout)} · ${pct(o.vs_retail_pct)} vs retail · ${ended ? 'ended' : 'ends'} ${esc(fmtDT(o.ends_at))}${o.bb ? ' · Best Buy price' : ''}">
-        <span class="ends num ${ended?'ended':soon?'soon':''}">${esc(left(o.ends_at))}</span>${capHtml}
-        <span class="grp">${esc(o.group)}${tags}</span>
+      const href = safeUrl(o.link);
+      const dim = (mine && !inMine(o.group)) || (state.group && o.group !== state.group);
+      return `<a class="offer ${open ? '' : 'closed'} ${dim ? 'dim' : ''}" ${href === '#' ? 'role="link" aria-disabled="true"' : `href="${esc(href)}" target="_blank" rel="noopener noreferrer"`} title="${esc(o.group)} · ${money(o.payout)} · ${pct(o.vs_retail_pct)} vs retail · ${ended ? 'ended' : 'ends'} ${esc(fmtDT(o.ends_at))}${o.bb ? ' · Best Buy price' : ''}">
+        <span class="ends num ${ended ? 'ended' : soon ? 'soon' : ''}"${o.ends_at ? ` data-ends="${+o.ends_at}"` : ''}>${esc(left(o.ends_at))}</span>${capHtml}
+        <span class="grp"><span class="gname ${inMine(o.group) ? 'mine' : ''}">${esc(o.group)}</span>${tags}</span>
         <span class="pay num ${payCls}">${payTxt}</span></a>`;
     }).join('');
-    const retailers = d.retailers.map(r => `<a href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener noreferrer" class="${r.in_stock?'stock':''}" title="${esc(r.name)}${r.in_stock?' (in stock)':''}">${r.host ? `<img src="https://www.google.com/s2/favicons?domain=${esc(r.host)}&sz=32" alt="" loading="lazy">` : ''}${esc(r.name)}</a>`).join('');
-    const bb = d.bb_stock;
+    const retailers = d.retailers.map(r => { const href = safeUrl(r.link); const inner = `${r.host ? `<img src="https://www.google.com/s2/favicons?domain=${esc(r.host)}&sz=32" alt="" loading="lazy">` : ''}${esc(r.name || r.host)}`; return href === '#' ? `<span class="r">${inner}</span>` : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="${r.in_stock ? 'stock' : ''}" title="${esc(r.name)}${r.in_stock ? ' (in stock)' : ''}">${inner}</a>`; }).join('');
+    const bb = d.bb_stock, am = d.am_stock;
     const flags = [];
-    if (bb && bb.status) flags.push(`<span class="flag ${bb.status === 'IN_STOCK' ? 'ok' : 'bad'}" title="Best Buy ${bb.status.replace('_',' ').toLowerCase()} at ${money(bb.price)}, checked ${ago(bb.checked_at)}">BB ${bb.status === 'IN_STOCK' ? 'in stock' : 'out of stock'}${bb.price != null ? ' ' + money(bb.price) : ''}</span>`);
+    if (bb && bb.status) { const st = String(bb.status); flags.push(`<span class="flag ${st === 'IN_STOCK' ? 'ok' : 'bad'}" title="Best Buy ${esc(st.replace(/_/g, ' ').toLowerCase())} at ${money(bb.price)}, checked ${esc(ago(bb.checked_at))}">BB ${st === 'IN_STOCK' ? 'in stock' : 'out of stock'}${bb.price != null ? ' ' + money(bb.price) : ''}</span>`); }
+    if (am && am.status) { const st = String(am.status); flags.push(`<span class="flag ${st === 'IN_STOCK' ? 'ok' : 'bad'}" title="Amazon ${esc(st.replace(/_/g, ' ').toLowerCase())}${am.price != null ? ' at ' + money(am.price) : ''}, checked ${esc(ago(am.checked_at))}">AMZ ${st === 'IN_STOCK' ? 'in stock' : 'out of stock'}${am.price != null ? ' ' + money(am.price) : ''}</span>`); }
     if (d.bb_drop) flags.push(`<span class="flag warn" title="Best Buy price dropped">BB drop ${money(d.bb_drop)}</span>`);
     if (d.bb_match) flags.push(`<span class="flag warn" title="Best Buy price match">BB match ${money(d.bb_match)}</span>`);
-    if (d.open_offers === 0) flags.push('<span class="flag bad">no open offers</span>');
-    const img = d.image ? `<img class="thumb" src="${esc(d.image)}" alt="" loading="lazy" data-full="${esc(d.image)}" onerror="this.classList.add('ph');this.removeAttribute('src')">` : '<span class="thumb ph"></span>';
-    return `<article class="${isNew?'new':''}">
-      ${isNew ? '<span class="badge">NEW</span>' : ''}
+    if (d._open === 0 && !gone) flags.push('<span class="flag bad">no open offers</span>');
+    if (d.has_history) flags.push('<span class="flag info" title="Source has price history for this item">history</span>');
+    flags.push(eventChips(d));
+    const imgUrl = safeUrl(d.image);
+    const img = imgUrl !== '#' ? `<button type="button" class="thumbBtn" data-full="${esc(imgUrl)}" aria-label="Zoom image"><img class="thumb" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('span'),{className:'thumb ph'}))"></button>` : '<span class="thumb ph"></span>';
+    return `<article class="${isNew ? 'new' : ''} ${gone ? 'gone' : ''}" data-id="${esc(d.id)}">
+      ${gone ? '<span class="badge gone" title="No longer listed at the source">GONE</span>' : isNew ? '<span class="badge">NEW</span>' : d.returned ? '<span class="badge ret" title="Was listed before and came back">BACK</span>' : ''}
+      <button type="button" class="star ${watch.has(d.id) ? 'on' : ''}" data-star="${esc(d.id)}" aria-pressed="${watch.has(d.id)}" aria-label="Watch this deal" title="Watch: keep on the Watched list, even after it leaves the source">${watch.has(d.id) ? '★' : '☆'}</button>
       <div class="head">${img}<div style="min-width:0;flex:1">
         <p class="name" title="${esc(d.name)}">${esc(d.name)}</p>
         <div class="idrow">${d.upc ? `<button type="button" class="ident num" data-copy="${esc(d.upc)}" title="Click to copy">UPC ${esc(d.upc)}</button>` : ''}${d.model ? `<button type="button" class="ident num" data-copy="${esc(d.model)}" title="Click to copy">Model ${esc(d.model)}</button>` : ''}</div>
       </div></div>
       <div class="stats num">
-        <div><span>Retail</span><b>${money(d.retail)}</b></div>
-        <div><span>Best payout</span><b>${money(d.best_payout)}</b></div>
-        <div><span>Profit</span><b class="${marginCls}">${profit}</b></div>
-        <div><span>Posted</span><b>${ago(d.posted)}</b></div>
+        <div><span>Retail</span><b>${money(d.retail)}</b>${bbNote}</div>
+        <div><span>${mine || state.group ? 'Best (scope)' : 'Best payout'}</span><b>${money(d._best)}</b>${d._bestGroup ? `<i>${esc(d._bestGroup)}</i>` : ''}</div>
+        <div><span>Profit</span><b class="${marginCls}">${profit}</b>${closedNote}</div>
+        <div><span>Posted</span><b>${ago(d.posted)}</b>${d.changed_at && d.changed_at !== d.first_seen ? `<i title="last change">chg ${esc(ago(d.changed_at))}</i>` : ''}</div>
       </div>
-      ${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}
-      <div class="offers">${offers}</div>
+      ${flags.join('') ? `<div class="flags">${flags.join('')}</div>` : ''}
+      <div class="offers">${offers || '<span class="flag bad">no offers</span>'}</div>
       ${retailers ? `<div class="retailers">${retailers}</div>` : ''}
     </article>`;
   }
 
   function prepare(d){
-    d.offers = Array.isArray(d.offers) ? d.offers : [];
-    d.retailers = Array.isArray(d.retailers) ? d.retailers : [];
-    d.name = d.name || ''; d.upc = d.upc || (d.ident_type === 'UPC' ? d.ident : null); d.model = d.model || (d.ident_type === 'Model' ? d.ident : null);
-    if (d.open_offers == null) d.open_offers = d.offers.filter(isOpen).length;
-    const now = Date.now()/1000;
-    const ends = d.offers.filter(o => isOpen(o) && o.ends_at && o.ends_at > now).map(o => o.ends_at);
-    d._nextEnd = ends.length ? Math.min(...ends) : null;
-    d._bbIn = !!(d.bb_stock && d.bb_stock.status === 'IN_STOCK') || d.retailers.some(r => r.in_stock);
-    d._hay = norm([d.name, d.upc, d.model, ...d.offers.map(o => o.group), ...d.retailers.map(r => r.name)].filter(Boolean).join(' '));
-    d._html = null;
+    d.offers = (Array.isArray(d.offers) ? d.offers : []).filter(o => o && typeof o === 'object');
+    d.retailers = (Array.isArray(d.retailers) ? d.retailers : []).filter(r => r && typeof r === 'object');
+    d.id = String(d.id ?? d.src_id ?? d.name ?? '');
+    d.name = String(d.name || ''); d.upc = d.upc || null; d.model = d.model || null;
+    d.retail = Number.isFinite(+d.retail) && d.retail != null ? +d.retail : null;
+    for (const o of d.offers) { o.payout = Number.isFinite(+o.payout) && o.payout != null ? +o.payout : null; o.ends_at = +o.ends_at || null; o.eta_full_at = +o.eta_full_at || null; o.fill_rate_h = +o.fill_rate_h || null; o.group = String(o.group || '?'); }
+    d._bbIn = !!(d.bb_stock && d.bb_stock.status === 'IN_STOCK') || !!(d.am_stock && d.am_stock.status === 'IN_STOCK') || d.retailers.some(r => r.in_stock);
+    d._hay = norm([d.name, d.upc, d.model, ...d.offers.map(o => o.group), ...d.retailers.map(r => r.name), ...d.retailers.map(r => r.host)].filter(Boolean).join(' '));
+    d._sig = JSON.stringify([d.name, d.image, d.retail, d.gone_at, d.changed_at, d.bb_stock, d.am_stock, d.offers.map(o => [o.group, o.payout, o.available, o.ends_at, o.capacity, o.fill_rate_h, o.eta_full_at])]);
+    d._el = null;
+    rescope(d);
   }
+  // per-deal numbers for the current scope: a single group, my groups, or every group
+  function rescope(d){
+    let os = d.offers;
+    if (state.group) os = os.filter(o => o.group === state.group);
+    else if (state.myOnly && myGroups.size) os = os.filter(o => inMine(o.group));
+    d._inScope = os.length;
+    const open = os.filter(isOpen), now = nowS();
+    d._open = open.length;
+    let best = null, bestG = null; for (const o of open) if (o.payout != null && (best == null || o.payout > best)) { best = o.payout; bestG = o.group; }
+    let cb = null; for (const o of os) if (!isOpen(o) && o.payout != null && (cb == null || o.payout > cb)) cb = o.payout;
+    d._best = best; d._bestGroup = bestG; d._closedBest = cb;
+    d._margin = best != null && d.retail != null ? Math.round((best - d.retail) * 100) / 100 : null;
+    d._marginPct = d._margin != null && d.retail ? Math.round(d._margin / d.retail * 1000) / 10 : null;
+    const bbp = d.bb_stock && Number.isFinite(+d.bb_stock.price) ? +d.bb_stock.price : null;
+    d._marginBb = best != null && bbp != null ? Math.round((best - bbp) * 100) / 100 : null;
+    const ends = open.filter(o => o.ends_at && o.ends_at > now).map(o => o.ends_at); d._nextEnd = ends.length ? Math.min(...ends) : null;
+    const etas = open.filter(o => o.eta_full_at && o.eta_full_at > now).map(o => o.eta_full_at); d._eta = etas.length ? Math.min(...etas) : null;
+    d._changed = Array.isArray(d.events) && d.events.length ? Math.max(...d.events.map(e => e && e.at || 0)) : (d.changed_at || 0);
+  }
+  const rescopeAll = () => { if (data) for (const d of data.deals) { rescope(d); d._el = null; } };
 
   function filtered(){
     if (!data) return [];
     const toks = norm(state.q).split(' ').filter(Boolean);
     const mm = state.minMargin === '' ? null : +state.minMargin;
     const mp = state.minPayout === '' ? null : +state.minPayout;
-    const now = Date.now()/1000;
+    const now = nowS(), cut24 = now - 24*3600;
     const rows = data.deals.filter(d => {
+      if (d.gone_at && !watch.has(d.id)) return false;             // vanished deals only stay for the watchlist
+      if (state.watchedOnly && !watch.has(d.id)) return false;
       if (state.group && !d.offers.some(o => o.group === state.group)) return false;
+      if (state.myOnly && myGroups.size && !d._inScope) return false;
       if (state.retailer && !d.retailers.some(r => r.name === state.retailer)) return false;
-      if (mm != null && (d.margin == null || d.margin < mm)) return false;
-      if (mp != null && (d.best_payout == null || d.best_payout < mp)) return false;
+      if (mm != null && (d._margin == null || d._margin < mm)) return false;
+      if (mp != null && (d._best == null || d._best < mp)) return false;
       if (state.newOnly && !(lastVisit && d.first_seen > lastVisit)) return false;
-      if (state.liveOnly && d.open_offers === 0) return false;
+      if (state.liveOnly && d._open === 0) return false;
       if (state.stockOnly && !d._bbIn) return false;
       if (state.endingSoon && !(d._nextEnd && d._nextEnd - now < 3*86400)) return false;
-      if (toks.length && !toks.every(t => d._hay.includes(t))) return false;
+      if (state.changedOnly && !(d._changed > cut24)) return false;
+      if (toks.length) { const hay = ' ' + d._hay; if (!toks.every(t => (t.length >= 4 && !/^\d+$/.test(t)) ? hay.includes(t) : hay.includes(' ' + t))) return false; }
       return true;
     });
     const cmp = {
       posted: (a,b) => (b.posted||0) - (a.posted||0),
-      margin: (a,b) => (b.margin ?? -1e9) - (a.margin ?? -1e9),
-      margin_pct: (a,b) => (b.margin_pct ?? -1e9) - (a.margin_pct ?? -1e9),
-      payout: (a,b) => (b.best_payout||0) - (a.best_payout||0),
+      changed: (a,b) => (b._changed||0) - (a._changed||0) || (b.posted||0) - (a.posted||0),
+      margin: (a,b) => (b._margin ?? -1e9) - (a._margin ?? -1e9),
+      margin_pct: (a,b) => (b._marginPct ?? -1e9) - (a._marginPct ?? -1e9),
+      payout: (a,b) => (b._best ?? -1) - (a._best ?? -1),
       ends: (a,b) => (a._nextEnd || 9e12) - (b._nextEnd || 9e12),
-      open: (a,b) => (b.open_offers||0) - (a.open_offers||0) || (b.margin ?? -1e9) - (a.margin ?? -1e9),
+      filling: (a,b) => (a._eta || 9e12) - (b._eta || 9e12) || (b._margin ?? -1e9) - (a._margin ?? -1e9),
+      open: (a,b) => (b._open||0) - (a._open||0) || (b._margin ?? -1e9) - (a._margin ?? -1e9),
       name: (a,b) => a.name.localeCompare(b.name),
     }[state.sort];
     return rows.sort(cmp);
   }
 
+  let lastRows = [];
   function render(){
     try {
-      const rows = filtered();
-      el.count.textContent = `${rows.length} of ${data ? data.count : 0} deals` + (state.newOnly && !lastVisit ? ' · no previous visit recorded' : '');
-      if (!rows.length){ el.grid.innerHTML = '<div class="empty">No deals match.</div>'; return; }
-      el.grid.innerHTML = rows.map(d => d._html || (d._html = cardHtml(d))).join('');
-    } catch (e) { el.count.textContent = 'render error: ' + e.message; }
+      const rows = lastRows = filtered();
+      const shown = data ? data.deals.filter(d => !d.gone_at).length : 0;
+      el.count.textContent = `${rows.length} of ${shown} deals` + (state.newOnly && !lastVisit ? ' · no previous visit recorded' : '') + (state.watchedOnly ? ` · ${watch.size} watched` : '');
+      if (!rows.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No deals match.'; el.grid.replaceChildren(e); return; }
+      const tpl = document.createElement('template'), frag = document.createDocumentFragment();
+      for (const d of rows) {
+        if (!d._el) { try { tpl.innerHTML = cardHtml(d); d._el = tpl.content.firstElementChild; } catch (e) { console.error('card', d.id, e); continue; } }
+        frag.appendChild(d._el);
+      }
+      el.grid.replaceChildren(frag);
+    } catch (e) { el.count.textContent = 'render error: ' + e.message; console.error(e); }
   }
-  const invalidate = () => { if (data) data.deals.forEach(d => d._html = null); };
+  const invalidate = () => { if (data) for (const d of data.deals) d._el = null; };
+  function tickEnds(){
+    const now = nowS();
+    for (const sp of el.grid.querySelectorAll('.ends[data-ends]')) {
+      const ts = +sp.dataset.ends, ended = ts <= now;
+      sp.textContent = left(ts); sp.className = 'ends num ' + (ended ? 'ended' : ts - now < 3*86400 ? 'soon' : '');
+    }
+  }
 
   function updateMeta(err){
     if (!data) { if (err) { el.meta.textContent = 'failed to load deals.json: ' + err; el.meta.className = 'meta err'; } return; }
-    const ageMin = Math.max(0, Math.round((Date.now()/1000 - data.generated) / 60));
-    const stale = ageMin > 45;
-    const hasErr = Array.isArray(data.errors) && data.errors.length;
+    const ageMin = Number.isFinite(data.generated) ? Math.max(0, Math.round((nowS() - data.generated) / 60)) : null;
     const src = data.sources && data.sources.refundhunter || {};
-    let txt = `${data.count} deals · ${(data.groups||[]).length} groups · refreshed ${ageTxt(ageMin)} ago`;
-    if (src.src_count && src.src_count !== data.count) txt += ` · source has ${src.src_count}`;
+    const srcMin = Number.isFinite(src.source_updated_at) ? Math.max(0, Math.round((nowS() - src.source_updated_at) / 60)) : null;
+    const stale = ageMin == null || ageMin > 45 || (srcMin != null && srcMin > 45);
+    const hasErr = Array.isArray(data.errors) && data.errors.length;
+    const shown = data.deals.filter(d => !d.gone_at).length;
+    let txt = `${shown} deals · ${(data.groups||[]).length} groups · collected ${ageMin == null ? 'unknown' : ageTxt(ageMin) + ' ago'}`;
+    if (srcMin != null) txt += ` · source ${ageTxt(srcMin)} ago`;
+    if (src.src_count && src.src_count !== shown) txt += ` · source has ${src.src_count}`;
     if (src.parser === 'articles') txt += ' · partial (fallback parser)';
+    if (data.new_deals) txt += ` · ${data.new_deals} new`;
     if (hasErr) txt += ' · collector error';
     if (err) txt += ` · refresh failed (${err})`;
     el.meta.textContent = txt;
     el.meta.className = 'meta num' + ((hasErr || err) ? ' err' : (stale || src.parser === 'articles') ? ' stale' : '');
-    el.meta.title = (src.updated_text ? 'source: ' + src.updated_text : '') + (hasErr ? '\n' + data.errors.join('\n') : '') + (data.warnings && data.warnings.length ? '\n' + data.warnings.join('\n') : '');
+    el.meta.title = (data.generated_iso ? 'collected ' + data.generated_iso : '') + (src.updated_text ? '\nsource: ' + src.updated_text : '') + (hasErr ? '\n' + data.errors.join('\n') : '') + (data.warnings && data.warnings.length ? '\n' + data.warnings.join('\n') : '');
   }
 
   async function load(){
@@ -293,53 +433,84 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       if (!j || !Array.isArray(j.deals)) throw new Error('bad deals.json shape');
-      j.groups = Array.isArray(j.groups) ? j.groups : []; j.retailers = Array.isArray(j.retailers) ? j.retailers : [];
-      j.count = j.count ?? j.deals.length;
-      j.deals.forEach(prepare);
+      j.groups = Array.isArray(j.groups) ? j.groups.filter(g => typeof g === 'string') : []; j.retailers = Array.isArray(j.retailers) ? j.retailers.filter(g => typeof g === 'string') : [];
+      j.deals = j.deals.filter(d => d && typeof d === 'object').concat((Array.isArray(j.gone) ? j.gone : []).filter(d => d && typeof d === 'object' && d.gone_at));
+      j.count = j.deals.length;
+      const prev = new Map(); if (data) for (const d of data.deals) prev.set(d.id, d);
+      for (const d of j.deals) { prepare(d); const p = prev.get(d.id); if (p && p._el && p._sig === d._sig) d._el = p._el; }   // reuse untouched cards: no scroll jump
       data = j;
       fillSelect(el.group, data.groups, 'group');
       fillSelect(el.retailer, data.retailers, 'retailer');
-      applyStateToUI(); updateMeta(null); render();
+      applyStateToUI(); updateMeta(null); render(); tickEnds();
     } catch (e) { updateMeta(e.message); }
   }
 
   // events
   let tmr;
-  const bind = (node, key, ev='input') => node.addEventListener(ev, () => {
+  const bind = (node, key, ev = 'input', after) => node.addEventListener(ev, () => {
     if (node.validity && node.validity.badInput) { node.classList.add('bad'); return; }
     node.classList.remove('bad');
-    state[key] = node.value; saveState();
+    state[key] = node.value; saveState(); if (after) after();
     clearTimeout(tmr); tmr = setTimeout(render, ev === 'input' ? 120 : 0);
   });
-  bind(el.q, 'q'); bind(el.group, 'group', 'change'); bind(el.retailer, 'retailer', 'change'); bind(el.sort, 'sort', 'change');
+  bind(el.q, 'q'); bind(el.group, 'group', 'change', rescopeAll); bind(el.retailer, 'retailer', 'change'); bind(el.sort, 'sort', 'change');
   bind(el.minMargin, 'minMargin'); bind(el.minPayout, 'minPayout');
-  for (const k of ['newOnly','liveOnly','stockOnly','endingSoon']) el[k].addEventListener('click', () => { state[k] = !state[k]; applyStateToUI(); saveState(); render(); });
+  for (const k of ['liveOnly','stockOnly','endingSoon','newOnly','changedOnly','watchedOnly']) el[k].addEventListener('click', () => { state[k] = !state[k]; applyStateToUI(); saveState(); render(); });
+  el.myOnly.addEventListener('click', () => { state.myOnly = !state.myOnly; applyStateToUI(); saveState(); rescopeAll(); render(); });
   el.pctMode.addEventListener('click', () => { state.pctMode = !state.pctMode; applyStateToUI(); saveState(); invalidate(); render(); });
-  el.reset.addEventListener('click', () => { Object.assign(state, DEFAULTS); applyStateToUI(); saveState(); invalidate(); render(); });
+  el.compact.addEventListener('click', () => { state.compact = !state.compact; applyStateToUI(); saveState(); });
+  el.reset.addEventListener('click', () => { Object.assign(state, DEFAULTS); applyStateToUI(); saveState(); rescopeAll(); render(); });
   el.filtersBtn.addEventListener('click', () => { const open = el.hdr.classList.toggle('open'); el.filtersBtn.setAttribute('aria-expanded', String(open)); });
   el.refreshBtn.addEventListener('click', () => { el.refreshBtn.disabled = true; load().finally(() => el.refreshBtn.disabled = false); });
   el.themeBtn.addEventListener('click', () => {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     const next = cur === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(LS.theme, next); } catch(e){}
+    document.documentElement.dataset.theme = next; ls.set(LS.theme, next); applyStateToUI();
+  });
+  // my groups dialog
+  el.groupsBtn.addEventListener('click', () => {
+    const groups = data ? data.groups : [...myGroups];
+    el.glist.innerHTML = groups.map(g => `<label><input type="checkbox" value="${esc(g)}" ${myGroups.has(g) ? 'checked' : ''}> ${esc(g)}</label>`).join('') || '<p>No groups loaded yet.</p>';
+    if (typeof el.groupsDlg.showModal === 'function') el.groupsDlg.showModal(); else el.groupsDlg.setAttribute('open', '');
+  });
+  const saveGroups = () => { ls.set(LS.groups, JSON.stringify([...myGroups])); applyStateToUI(); rescopeAll(); render(); };
+  el.glist.addEventListener('change', e => { if (e.target.type === 'checkbox') { e.target.checked ? myGroups.add(e.target.value) : myGroups.delete(e.target.value); } });
+  el.gClear.addEventListener('click', () => { myGroups.clear(); for (const c of el.glist.querySelectorAll('input')) c.checked = false; });
+  el.gDone.addEventListener('click', () => { el.groupsDlg.close ? el.groupsDlg.close() : el.groupsDlg.removeAttribute('open'); });
+  el.groupsDlg.addEventListener('close', () => { if (!myGroups.size) state.myOnly = false; saveState(); saveGroups(); });
+  el.groupsDlg.addEventListener('click', e => { if (e.target === el.groupsDlg) el.gDone.click(); });
+  // CSV + share
+  el.csvBtn.addEventListener('click', () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['name','upc','model','retail','best_payout','best_group','profit','profit_pct','open_offers','next_end','posted','offers','link'].map(q).join(',')];
+    for (const d of lastRows) lines.push([d.name, d.upc, d.model, d.retail, d._best, d._bestGroup, d._margin, d._marginPct, d._open, d._nextEnd ? new Date(d._nextEnd*1000).toISOString() : '', d.posted ? new Date(d.posted*1000).toISOString() : '', d.offers.map(o => `${o.group} ${o.payout ?? '?'}${isOpen(o) ? '' : ' (closed)'}`).join(' | '), (d.offers.find(isOpen) || d.offers[0] || {}).link].map(q).join(','));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); a.download = 'deals-' + new Date().toISOString().slice(0,10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   const flash = (t, msg) => { const old = t.textContent; t.textContent = msg; setTimeout(() => t.textContent = old, 900); };
+  el.shareBtn.addEventListener('click', () => { const url = location.origin + location.pathname + (hashOf() ? '#' + hashOf() : ''); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => flash(el.shareBtn, 'copied'), () => flash(el.shareBtn, 'copy failed')); });
+  // grid interactions
+  function openLightbox(src){ lastFocus = document.activeElement; el.lightbox.querySelector('img').src = src; el.lightbox.classList.add('open'); el.lightbox.focus(); }
+  function closeLightbox(){ if (!el.lightbox.classList.contains('open')) return; el.lightbox.classList.remove('open'); el.lightbox.querySelector('img').removeAttribute('src'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   el.grid.addEventListener('click', e => {
     const t = e.target.closest('[data-copy]');
-    if (t) { const p = navigator.clipboard ? navigator.clipboard.writeText(t.dataset.copy) : Promise.reject(); p.then(() => flash(t, 'copied'), () => flash(t, 'copy failed')); return; }
-    const im = e.target.closest('img.thumb[data-full]');
-    if (im) { el.lightbox.querySelector('img').src = im.dataset.full; el.lightbox.classList.add('open'); }
+    if (t) { (navigator.clipboard ? navigator.clipboard.writeText(t.dataset.copy) : Promise.reject()).then(() => flash(t, 'copied'), () => flash(t, 'copy failed')); return; }
+    const s = e.target.closest('[data-star]');
+    if (s) { const id = s.dataset.star; watch.has(id) ? watch.delete(id) : watch.add(id); ls.set(LS.watch, JSON.stringify([...watch])); s.classList.toggle('on', watch.has(id)); s.setAttribute('aria-pressed', String(watch.has(id))); s.textContent = watch.has(id) ? '★' : '☆'; if (state.watchedOnly || (!watch.has(id) && s.closest('article').classList.contains('gone'))) render(); return; }
+    const im = e.target.closest('.thumbBtn[data-full]');
+    if (im) openLightbox(im.dataset.full);
   });
-  el.lightbox.addEventListener('click', () => { el.lightbox.classList.remove('open'); el.lightbox.querySelector('img').removeAttribute('src'); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') el.lightbox.click(); });
+  el.lightbox.addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !el.groupsDlg.open) { e.preventDefault(); el.hdr.classList.add('open'); el.q.focus(); el.q.select(); }
+  });
 
   applyStateToUI();
   load();
   setInterval(load, REFRESH_MS);
-  setInterval(() => { updateMeta(null); invalidate(); render(); }, 60000);   // countdowns tick every minute
+  setInterval(() => { updateMeta(null); tickEnds(); }, 60000);   // countdowns tick in place, no grid rebuild
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-  window.addEventListener('pagehide', () => { try { localStorage.setItem(LS.lastVisit, String(Math.floor(Date.now()/1000))); } catch(e){} });
+  window.addEventListener('pagehide', () => ls.set(LS.lastVisit, String(Math.floor(nowS()))));
 })();
 </script>
 </body>
