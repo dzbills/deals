@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deals</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#262a33; --text:#e6e8ee; --muted:#8b93a3;
+    --green:#3fcf7a; --red:#ff6b6b; --amber:#f5b942; --blue:#6aa7ff; --chip:#222733; --ring:#2e3442;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme=dark]){ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; }
+  }
+  :root[data-theme=light]{ --bg:#f5f6f8; --card:#fff; --line:#e3e6ec; --text:#161922; --muted:#6a7282; --chip:#eef0f4; --ring:#d9dde5; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0}
+  .meta{color:var(--muted);font-size:12px}
+  .meta.stale{color:var(--amber)}
+  .meta.err{color:var(--red)}
+  .spacer{flex:1}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  input,select,button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;height:32px}
+  input[type=search]{flex:1 1 260px;min-width:200px}
+  input[type=number]{width:100px}
+  input.bad{border-color:var(--red)}
+  button{cursor:pointer}
+  button.active{border-color:var(--blue);color:var(--blue)}
+  button.icon{width:32px;padding:0;display:inline-grid;place-items:center}
+  label.inl{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+  #filtersBtn{display:none}
+  main{padding:12px 16px;max-width:1600px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+  article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;content-visibility:auto;contain-intrinsic-size:auto 320px}
+  article.new{border-color:var(--green)}
+  .badge{position:absolute;top:8px;right:8px;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--green);color:#06130b}
+  .head{display:flex;gap:10px;align-items:flex-start}
+  .thumb{width:52px;height:52px;flex:0 0 52px;border-radius:6px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:2px;cursor:zoom-in}
+  .thumb.ph{background:var(--chip);border-style:dashed}
+  .name{font-weight:600;margin:0;padding-right:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .idrow{display:flex;gap:10px;flex-wrap:wrap}
+  button.ident{background:none;border:0;padding:0;height:auto;text-align:left;color:var(--muted);font-size:12px;cursor:pointer}
+  button.ident:hover{color:var(--text)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px}
+  .stats div span{display:block;color:var(--muted);font-size:11px}
+  .stats div b{font-weight:600}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .flags{display:flex;gap:4px;flex-wrap:wrap}
+  .flag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted)}
+  .flag.ok{color:var(--green)} .flag.bad{color:var(--red)} .flag.warn{color:var(--amber)}
+  .offers{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:6px}
+  .offer{display:grid;grid-template-columns:38px 16px 1fr auto;gap:6px;align-items:center;font-size:13px;text-decoration:none;color:inherit;padding:2px 4px;border-radius:6px}
+  .offer:hover{background:var(--chip)}
+  .offer.closed{opacity:.5}
+  .offer .ends{font-size:11px;color:var(--muted);text-align:center;background:var(--chip);border-radius:4px;padding:1px 0}
+  .offer .ends.soon{color:var(--amber)}
+  .offer .ends.ended{color:var(--red);text-decoration:line-through}
+  .cap{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--ring) 0);display:inline-block;position:relative}
+  .cap::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+  .cap.full{background:var(--red)} .cap.none{background:transparent;border:1px dashed var(--ring)} .cap.none::after{display:none}
+  .offer .grp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
+  .tag{font-size:10px;font-weight:600;padding:0 5px;border-radius:4px;background:var(--chip);color:var(--muted)}
+  .tag.full{color:var(--red)} .tag.locked{color:var(--amber)} .tag.lim{color:var(--muted)}
+  .offer .pay{font-weight:600}
+  .retailers{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--line);padding-top:6px}
+  .retailers a{font-size:11px;color:var(--muted);background:var(--chip);border-radius:4px;padding:2px 6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .retailers a img{width:12px;height:12px;border-radius:2px}
+  .retailers a.stock{color:var(--green)}
+  .retailers a:hover{color:var(--text)}
+  .empty{color:var(--muted);padding:40px;text-align:center}
+  .count{color:var(--muted);font-size:12px;margin:6px 0 10px}
+  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:20;cursor:zoom-out}
+  #lightbox.open{display:grid}
+  #lightbox img{max-width:90vw;max-height:90vh;background:#fff;border-radius:8px;padding:8px}
+  @media (max-width:600px){
+    header{position:static}
+    input,select{font-size:16px}
+    #filtersBtn{display:inline-block}
+    .controls{display:none}
+    header.open .controls{display:flex}
+  }
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="top">
+    <h1>Deals</h1>
+    <span class="meta num" id="meta" aria-live="polite">loading…</span>
+    <span class="spacer"></span>
+    <button id="filtersBtn" type="button" aria-expanded="false">Filters</button>
+    <button id="refreshBtn" type="button" class="icon" title="Refresh now" aria-label="Refresh">⟳</button>
+    <button id="themeBtn" type="button" class="icon" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  </div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search product, UPC, model, group, retailer" aria-label="Search">
+    <select id="group" aria-label="Group"><option value="">All groups</option></select>
+    <select id="retailer" aria-label="Retailer"><option value="">All retailers</option></select>
+    <select id="sort" aria-label="Sort by">
+      <option value="posted">Newest</option>
+      <option value="margin">Profit $</option>
+      <option value="margin_pct">Profit %</option>
+      <option value="payout">Payout</option>
+      <option value="ends">Ending soon</option>
+      <option value="open">Most open offers</option>
+      <option value="name">Name</option>
+    </select>
+    <label class="inl">Min profit $ <input type="number" id="minMargin" step="1" placeholder="any"></label>
+    <label class="inl">Min payout $ <input type="number" id="minPayout" step="1" placeholder="any"></label>
+    <button id="liveOnly" type="button" aria-pressed="false" title="Hide deals whose offers are all full or locked">Live</button>
+    <button id="stockOnly" type="button" aria-pressed="false" title="Best Buy reports in stock">In stock</button>
+    <button id="endingSoon" type="button" aria-pressed="false" title="An open offer ends within 3 days">Ending soon</button>
+    <button id="newOnly" type="button" aria-pressed="false">New since last visit</button>
+    <button id="pctMode" type="button" aria-pressed="false" title="Show profit as percent">%</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+</header>
+<main>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<div id="lightbox" role="dialog" aria-label="Product image"><img alt=""></div>
+<script>
+(() => {
+  const DATA_URL = 'deals.json';
+  const REFRESH_MS = 5 * 60 * 1000;
+  const LS = { lastVisit: 'deals.lastVisit', filters: 'deals.filters', theme: 'deals.theme' };
+  const SORTS = ['posted','margin','margin_pct','payout','ends','open','name'];
+
+  const $ = s => document.querySelector(s);
+  const el = { q:$('#q'), group:$('#group'), retailer:$('#retailer'), sort:$('#sort'),
+    minMargin:$('#minMargin'), minPayout:$('#minPayout'), newOnly:$('#newOnly'), liveOnly:$('#liveOnly'),
+    stockOnly:$('#stockOnly'), endingSoon:$('#endingSoon'), pctMode:$('#pctMode'), reset:$('#reset'),
+    grid:$('#grid'), meta:$('#meta'), count:$('#count'), hdr:$('#hdr'), filtersBtn:$('#filtersBtn'),
+    refreshBtn:$('#refreshBtn'), themeBtn:$('#themeBtn'), lightbox:$('#lightbox') };
+
+  let data = null;
+  let lastVisit = 0;
+  try { lastVisit = +localStorage.getItem(LS.lastVisit) || 0; } catch(e){}
+  try { const t = localStorage.getItem(LS.theme); if (t) document.documentElement.dataset.theme = t; } catch(e){}
+
+  const DEFAULTS = { q:'', group:'', retailer:'', sort:'posted', minMargin:'', minPayout:'', newOnly:false, liveOnly:false, stockOnly:false, endingSoon:false, pctMode:false };
+  const state = { ...DEFAULTS };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(LS.filters) || '{}')); } catch(e){}
+  for (const k of ['q','group','retailer','sort','minMargin','minPayout']) state[k] = String(state[k] ?? '');
+  for (const k of ['newOnly','liveOnly','stockOnly','endingSoon','pctMode']) state[k] = !!state[k];
+  if (!SORTS.includes(state.sort)) state.sort = 'posted';
+
+  const money = v => v == null ? '—' : (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const pct = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  const ago = ts => { if(!ts) return '—'; const s = Math.floor(Date.now()/1000) - ts; if (s < 3600) return Math.max(1,Math.floor(s/60)) + 'm ago'; if (s < 86400) return Math.floor(s/3600) + 'h ago'; return Math.floor(s/86400) + 'd ago'; };
+  const left = ts => { if(!ts) return 'open'; const s = ts - Math.floor(Date.now()/1000); if (s <= 0) return 'ended'; if (s < 3600) return Math.max(1,Math.floor(s/60)) + 'm'; if (s < 86400) return Math.floor(s/3600) + 'h'; return Math.floor(s/86400) + 'd'; };
+  const ageTxt = m => m < 60 ? m + ' min' : m < 1440 ? Math.round(m/60) + ' h' : Math.round(m/1440) + ' d';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
+  const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim();
+  const fmtDT = ts => ts ? new Date(ts*1000).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : 'no expiration';
+  const isOpen = o => o.available !== false && !(o.capacity && o.capacity.full);
+
+  function applyStateToUI(){
+    el.q.value = state.q; el.group.value = state.group; el.retailer.value = state.retailer; el.sort.value = state.sort;
+    el.minMargin.value = state.minMargin; el.minPayout.value = state.minPayout;
+    for (const k of ['newOnly','liveOnly','stockOnly','endingSoon','pctMode']) { el[k].classList.toggle('active', state[k]); el[k].setAttribute('aria-pressed', String(state[k])); }
+  }
+  function saveState(){ try { localStorage.setItem(LS.filters, JSON.stringify(state)); } catch(e){} }
+
+  function fillSelect(sel, items, key){
+    sel.innerHTML = `<option value="">${key === 'group' ? 'All groups' : 'All retailers'}</option>` + items.map(i => `<option>${esc(i)}</option>`).join('');
+    if (!items.includes(state[key])) { state[key] = ''; saveState(); }
+    sel.value = state[key];
+  }
+
+  function cardHtml(d){
+    const isNew = lastVisit && d.first_seen > lastVisit;
+    const marginCls = d.margin == null ? '' : d.margin >= 0 ? 'pos' : 'neg';
+    const profit = state.pctMode ? pct(d.margin_pct) : money(d.margin);
+    const offers = d.offers.map(o => {
+      const open = isOpen(o);
+      const ended = o.ends_at && o.ends_at <= Date.now()/1000;
+      const soon = !ended && o.ends_at && o.ends_at - Date.now()/1000 < 3*86400;
+      const cap = o.capacity;
+      const capHtml = cap && cap.pct != null ? `<span class="cap ${cap.full?'full':''}" style="--p:${Math.min(100, Math.max(0, cap.pct))}" title="${cap.committed ?? '?'} of ${cap.total ?? '?'} committed${cap.user_limit ? ', limit ' + cap.user_limit + ' per user' : ''}"></span>` : `<span class="cap none" title="capacity unknown"></span>`;
+      const tags = (cap && cap.full ? '<span class="tag full">Full</span>' : '') + (o.available === false ? '<span class="tag locked">Locked</span>' : '') + (cap && cap.user_limit && !cap.full && o.available !== false ? `<span class="tag lim">max ${cap.user_limit}</span>` : '');
+      const payCls = o.payout != null && d.retail != null ? (o.payout >= d.retail ? 'pos' : 'neg') : '';
+      const payTxt = state.pctMode ? pct(o.vs_retail_pct) : money(o.payout);
+      return `<a class="offer ${open?'':'closed'}" href="${esc(safeUrl(o.link))}" target="_blank" rel="noopener noreferrer" title="${esc(o.group)} · ${money(o.payout)} · ${pct(o.vs_retail_pct)} vs retail · ${ended ? 'ended' : 'ends'} ${esc(fmtDT(o.ends_at))}${o.bb ? ' · Best Buy price' : ''}">
+        <span class="ends num ${ended?'ended':soon?'soon':''}">${esc(left(o.ends_at))}</span>${capHtml}
+        <span class="grp">${esc(o.group)}${tags}</span>
+        <span class="pay num ${payCls}">${payTxt}</span></a>`;
+    }).join('');
+    const retailers = d.retailers.map(r => `<a href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener noreferrer" class="${r.in_stock?'stock':''}" title="${esc(r.name)}${r.in_stock?' (in stock)':''}">${r.host ? `<img src="https://www.google.com/s2/favicons?domain=${esc(r.host)}&sz=32" alt="" loading="lazy">` : ''}${esc(r.name)}</a>`).join('');
+    const bb = d.bb_stock;
+    const flags = [];
+    if (bb && bb.status) flags.push(`<span class="flag ${bb.status === 'IN_STOCK' ? 'ok' : 'bad'}" title="Best Buy ${bb.status.replace('_',' ').toLowerCase()} at ${money(bb.price)}, checked ${ago(bb.checked_at)}">BB ${bb.status === 'IN_STOCK' ? 'in stock' : 'out of stock'}${bb.price != null ? ' ' + money(bb.price) : ''}</span>`);
+    if (d.bb_drop) flags.push(`<span class="flag warn" title="Best Buy price dropped">BB drop ${money(d.bb_drop)}</span>`);
+    if (d.bb_match) flags.push(`<span class="flag warn" title="Best Buy price match">BB match ${money(d.bb_match)}</span>`);
+    if (d.open_offers === 0) flags.push('<span class="flag bad">no open offers</span>');
+    const img = d.image ? `<img class="thumb" src="${esc(d.image)}" alt="" loading="lazy" data-full="${esc(d.image)}" onerror="this.classList.add('ph');this.removeAttribute('src')">` : '<span class="thumb ph"></span>';
+    return `<article class="${isNew?'new':''}">
+      ${isNew ? '<span class="badge">NEW</span>' : ''}
+      <div class="head">${img}<div style="min-width:0;flex:1">
+        <p class="name" title="${esc(d.name)}">${esc(d.name)}</p>
+        <div class="idrow">${d.upc ? `<button type="button" class="ident num" data-copy="${esc(d.upc)}" title="Click to copy">UPC ${esc(d.upc)}</button>` : ''}${d.model ? `<button type="button" class="ident num" data-copy="${esc(d.model)}" title="Click to copy">Model ${esc(d.model)}</button>` : ''}</div>
+      </div></div>
+      <div class="stats num">
+        <div><span>Retail</span><b>${money(d.retail)}</b></div>
+        <div><span>Best payout</span><b>${money(d.best_payout)}</b></div>
+        <div><span>Profit</span><b class="${marginCls}">${profit}</b></div>
+        <div><span>Posted</span><b>${ago(d.posted)}</b></div>
+      </div>
+      ${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}
+      <div class="offers">${offers}</div>
+      ${retailers ? `<div class="retailers">${retailers}</div>` : ''}
+    </article>`;
+  }
+
+  function prepare(d){
+    d.offers = Array.isArray(d.offers) ? d.offers : [];
+    d.retailers = Array.isArray(d.retailers) ? d.retailers : [];
+    d.name = d.name || ''; d.upc = d.upc || (d.ident_type === 'UPC' ? d.ident : null); d.model = d.model || (d.ident_type === 'Model' ? d.ident : null);
+    if (d.open_offers == null) d.open_offers = d.offers.filter(isOpen).length;
+    const now = Date.now()/1000;
+    const ends = d.offers.filter(o => isOpen(o) && o.ends_at && o.ends_at > now).map(o => o.ends_at);
+    d._nextEnd = ends.length ? Math.min(...ends) : null;
+    d._bbIn = !!(d.bb_stock && d.bb_stock.status === 'IN_STOCK') || d.retailers.some(r => r.in_stock);
+    d._hay = norm([d.name, d.upc, d.model, ...d.offers.map(o => o.group), ...d.retailers.map(r => r.name)].filter(Boolean).join(' '));
+    d._html = null;
+  }
+
+  function filtered(){
+    if (!data) return [];
+    const toks = norm(state.q).split(' ').filter(Boolean);
+    const mm = state.minMargin === '' ? null : +state.minMargin;
+    const mp = state.minPayout === '' ? null : +state.minPayout;
+    const now = Date.now()/1000;
+    const rows = data.deals.filter(d => {
+      if (state.group && !d.offers.some(o => o.group === state.group)) return false;
+      if (state.retailer && !d.retailers.some(r => r.name === state.retailer)) return false;
+      if (mm != null && (d.margin == null || d.margin < mm)) return false;
+      if (mp != null && (d.best_payout == null || d.best_payout < mp)) return false;
+      if (state.newOnly && !(lastVisit && d.first_seen > lastVisit)) return false;
+      if (state.liveOnly && d.open_offers === 0) return false;
+      if (state.stockOnly && !d._bbIn) return false;
+      if (state.endingSoon && !(d._nextEnd && d._nextEnd - now < 3*86400)) return false;
+      if (toks.length && !toks.every(t => d._hay.includes(t))) return false;
+      return true;
+    });
+    const cmp = {
+      posted: (a,b) => (b.posted||0) - (a.posted||0),
+      margin: (a,b) => (b.margin ?? -1e9) - (a.margin ?? -1e9),
+      margin_pct: (a,b) => (b.margin_pct ?? -1e9) - (a.margin_pct ?? -1e9),
+      payout: (a,b) => (b.best_payout||0) - (a.best_payout||0),
+      ends: (a,b) => (a._nextEnd || 9e12) - (b._nextEnd || 9e12),
+      open: (a,b) => (b.open_offers||0) - (a.open_offers||0) || (b.margin ?? -1e9) - (a.margin ?? -1e9),
+      name: (a,b) => a.name.localeCompare(b.name),
+    }[state.sort];
+    return rows.sort(cmp);
+  }
+
+  function render(){
+    try {
+      const rows = filtered();
+      el.count.textContent = `${rows.length} of ${data ? data.count : 0} deals` + (state.newOnly && !lastVisit ? ' · no previous visit recorded' : '');
+      if (!rows.length){ el.grid.innerHTML = '<div class="empty">No deals match.</div>'; return; }
+      el.grid.innerHTML = rows.map(d => d._html || (d._html = cardHtml(d))).join('');
+    } catch (e) { el.count.textContent = 'render error: ' + e.message; }
+  }
+  const invalidate = () => { if (data) data.deals.forEach(d => d._html = null); };
+
+  function updateMeta(err){
+    if (!data) { if (err) { el.meta.textContent = 'failed to load deals.json: ' + err; el.meta.className = 'meta err'; } return; }
+    const ageMin = Math.max(0, Math.round((Date.now()/1000 - data.generated) / 60));
+    const stale = ageMin > 45;
+    const hasErr = Array.isArray(data.errors) && data.errors.length;
+    const src = data.sources && data.sources.refundhunter || {};
+    let txt = `${data.count} deals · ${(data.groups||[]).length} groups · refreshed ${ageTxt(ageMin)} ago`;
+    if (src.src_count && src.src_count !== data.count) txt += ` · source has ${src.src_count}`;
+    if (src.parser === 'articles') txt += ' · partial (fallback parser)';
+    if (hasErr) txt += ' · collector error';
+    if (err) txt += ` · refresh failed (${err})`;
+    el.meta.textContent = txt;
+    el.meta.className = 'meta num' + ((hasErr || err) ? ' err' : (stale || src.parser === 'articles') ? ' stale' : '');
+    el.meta.title = (src.updated_text ? 'source: ' + src.updated_text : '') + (hasErr ? '\n' + data.errors.join('\n') : '') + (data.warnings && data.warnings.length ? '\n' + data.warnings.join('\n') : '');
+  }
+
+  async function load(){
+    try {
+      const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (!j || !Array.isArray(j.deals)) throw new Error('bad deals.json shape');
+      j.groups = Array.isArray(j.groups) ? j.groups : []; j.retailers = Array.isArray(j.retailers) ? j.retailers : [];
+      j.count = j.count ?? j.deals.length;
+      j.deals.forEach(prepare);
+      data = j;
+      fillSelect(el.group, data.groups, 'group');
+      fillSelect(el.retailer, data.retailers, 'retailer');
+      applyStateToUI(); updateMeta(null); render();
+    } catch (e) { updateMeta(e.message); }
+  }
+
+  // events
+  let tmr;
+  const bind = (node, key, ev='input') => node.addEventListener(ev, () => {
+    if (node.validity && node.validity.badInput) { node.classList.add('bad'); return; }
+    node.classList.remove('bad');
+    state[key] = node.value; saveState();
+    clearTimeout(tmr); tmr = setTimeout(render, ev === 'input' ? 120 : 0);
+  });
+  bind(el.q, 'q'); bind(el.group, 'group', 'change'); bind(el.retailer, 'retailer', 'change'); bind(el.sort, 'sort', 'change');
+  bind(el.minMargin, 'minMargin'); bind(el.minPayout, 'minPayout');
+  for (const k of ['newOnly','liveOnly','stockOnly','endingSoon']) el[k].addEventListener('click', () => { state[k] = !state[k]; applyStateToUI(); saveState(); render(); });
+  el.pctMode.addEventListener('click', () => { state.pctMode = !state.pctMode; applyStateToUI(); saveState(); invalidate(); render(); });
+  el.reset.addEventListener('click', () => { Object.assign(state, DEFAULTS); applyStateToUI(); saveState(); invalidate(); render(); });
+  el.filtersBtn.addEventListener('click', () => { const open = el.hdr.classList.toggle('open'); el.filtersBtn.setAttribute('aria-expanded', String(open)); });
+  el.refreshBtn.addEventListener('click', () => { el.refreshBtn.disabled = true; load().finally(() => el.refreshBtn.disabled = false); });
+  el.themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    const next = cur === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(LS.theme, next); } catch(e){}
+  });
+  const flash = (t, msg) => { const old = t.textContent; t.textContent = msg; setTimeout(() => t.textContent = old, 900); };
+  el.grid.addEventListener('click', e => {
+    const t = e.target.closest('[data-copy]');
+    if (t) { const p = navigator.clipboard ? navigator.clipboard.writeText(t.dataset.copy) : Promise.reject(); p.then(() => flash(t, 'copied'), () => flash(t, 'copy failed')); return; }
+    const im = e.target.closest('img.thumb[data-full]');
+    if (im) { el.lightbox.querySelector('img').src = im.dataset.full; el.lightbox.classList.add('open'); }
+  });
+  el.lightbox.addEventListener('click', () => { el.lightbox.classList.remove('open'); el.lightbox.querySelector('img').removeAttribute('src'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') el.lightbox.click(); });
+
+  applyStateToUI();
+  load();
+  setInterval(load, REFRESH_MS);
+  setInterval(() => { updateMeta(null); invalidate(); render(); }, 60000);   // countdowns tick every minute
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  window.addEventListener('pagehide', () => { try { localStorage.setItem(LS.lastVisit, String(Math.floor(Date.now()/1000))); } catch(e){} });
+})();
+</script>
+</body>
+</html>
