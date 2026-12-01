@@ -4,11 +4,14 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write   # keepalive commit to main (every 30 days)
   pages: write
   id-token: write
+  actions: write    # the "next" job starts the following run itself
 
 concurrency:
   group: collect
@@ -67,3 +70,28 @@ jobs:
             git commit -q -m "keepalive"
             git push -q origin HEAD:main
           fi
+
+  # GitHub's cron schedule silently never fired for this repo, so each run starts the next one:
+  # wait ~14 min, then dispatch collect.yml again (workflow_dispatch from GITHUB_TOKEN does start runs).
+  # Only the newest run keeps the chain going, so a cron, push or manual run never doubles it.
+  next:
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Wait, then start the next run
+        run: |
+          sleep 840
+          newer=$(gh run list -R "$REPO" --workflow collect.yml --limit 30 --json databaseId,status --jq "map(select(.databaseId > $RUN_ID and (.status | IN(\"queued\",\"in_progress\",\"waiting\",\"requested\",\"pending\")))) | length")
+          echo "newer runs already pending: $newer"
+          if [ "$newer" != "0" ]; then echo "another run will carry the chain"; exit 0; fi
+          for i in 1 2 3 4 5; do
+            gh workflow run collect.yml -R "$REPO" --ref main && { echo "next run started"; exit 0; }
+            echo "dispatch failed, retry $i"; sleep 60
+          done
+          echo "::error::could not start the next run"; exit 1
