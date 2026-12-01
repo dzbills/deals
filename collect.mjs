@@ -312,7 +312,8 @@ for (const d of byId.values()) {
 
 // deals that vanished: keep for 48 h, flagged gone, so a watchlist can show them
 const gone = [];
-for (const [id, pd] of prevDeals) {
+const prevGone = new Map([...prevDeals, ...(prev.gone || []).filter(g => g && g.id).map(g => [g.id, g])]);   // carry earlier gone deals too
+for (const [id, pd] of prevGone) {
   if (byId.has(id)) continue;
   const goneAt = pd.gone_at ?? now;
   if (now - goneAt > GONE_TTL) continue;
