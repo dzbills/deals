@@ -228,6 +228,7 @@ for (const d of rh.deals) {
   x.offers.push(...d.offers); x.retailers.push(...d.retailers);
   if (!x.image && d.image) x.image = d.image; if (!x.bb_stock && d.bb_stock) x.bb_stock = d.bb_stock; if (!x.am_stock && d.am_stock) x.am_stock = d.am_stock;
   if (!x.posted && d.posted) x.posted = d.posted;
+  if (d.retail != null && (x.retail == null || d.retail < x.retail)) x.retail = d.retail;   // duplicates list different retail prices; keep the lowest, order-independent
 }
 const isOpen = o => o.available && !(o.capacity && o.capacity.full);
 const groups = new Set(), retailerNames = new Set();
